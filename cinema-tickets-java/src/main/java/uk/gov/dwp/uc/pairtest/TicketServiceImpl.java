@@ -75,5 +75,11 @@ public class TicketServiceImpl implements TicketService {
 
         return (adults * 25) + (children * 15);
     }
+
+    private int calculateSeats(Map<TicketTypeRequest.Type, Integer> counts) {
+        int adults = counts.get(TicketTypeRequest.Type.ADULT);
+        int children = counts.get(TicketTypeRequest.Type.CHILD);
+
+        return adults + children;
+    }
 }
-    
