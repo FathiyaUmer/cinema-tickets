@@ -37,11 +37,32 @@ public class TicketServiceImpl implements TicketService {
         }
 
         return counts;
-
     }
 
     Map<TicketTypeRequest.Type, Integer> ticketCounts = 
             aggregateTickets(ticketTypeRequests);
+    
+    private void validateBusinessRules(Map<TicketTypeRequest.Type, Integer> counts) {
+        int adults = counts.get(TicketTypeRequest.Type.ADULT);
+        int children = counts.get(TicketTypeRequest.Type.CHILD);
+        int infants = counts.get(TicketTypeRequest.Type.INFANT);
 
-}
+        int total = adults + children + infants;
+
+        if (total > 25) {
+            throw new InvalidPurchaseException("Maximum 25 tickets allowed");
+        }
+
+        if ((children > 0 || infants > 0) && adults == 0) {
+            throw new InvalidPurchaseException("Child/Infant require Adult");
+        }  
+
+        if (infants > adults) {
+            throw new InvalidPurchaseException("Each infant must have an adult");
+        }
+    }
+
+    validateBusinessRules(ticketCounts);
+    }
+    
 }
