@@ -13,6 +13,11 @@ public class TicketServiceImpl implements TicketService {
      * Should only have private methods other than the one below.
      */
 
+    private static final int MAX_TICKETS = 25;
+    private static final int ADULT_PRICE = 25;
+    private static final int CHILD_PRICE = 15;
+
+
     private final TicketPaymentService paymentService  = new TicketPaymentServiceImpl();
     private final SeatReservationService seatService = new SeatReservationServiceImpl();
     
