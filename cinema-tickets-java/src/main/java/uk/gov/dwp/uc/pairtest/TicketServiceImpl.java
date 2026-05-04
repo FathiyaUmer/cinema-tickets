@@ -17,6 +17,31 @@ public class TicketServiceImpl implements TicketService {
         if (ticketTypeRequests == null || ticketTypeRequests.length == 0) {
             throw new InvalidPurchaseException("No ticket requests provided");
         }
+
+    private Map<TicketTypeRequest.Type, Integer> aggregateTickets(TicketTypeRequest... requests) {
+        Map<TicketTypeRequest.Type, Integer> counts = 
+                new EnumMap<>(TicketTypeRequest.Type.class);
+
+        for (TicketTypeRequest.Type type : TicketTypeRequest.Type.values()) {
+            counts.put(type, 0);
+        }
+
+        for (TicketTypeRequest request : requests) {
+            if (request == null || request.getNoOfTickets() <= 0) {
+                throw new InvalidPurchaseException("Invalid ticket request");
+            }
+
+            counts.merge(request.getTicketType(),
+                    request.getNoOfTickets(),
+                    Integer::sum);
+        }
+
+        return counts;
+
     }
 
+    Map<TicketTypeRequest.Type, Integer> ticketCounts = 
+            aggregateTickets(ticketTypeRequests);
+
+}
 }
