@@ -8,6 +8,7 @@ public class TicketServiceImpl implements TicketService {
      * Should only have private methods other than the one below.
      */
 
+    
     @Override
     public void purchaseTickets(Long accountId, TicketTypeRequest... ticketTypeRequests) throws InvalidPurchaseException {
         if (accountId == null || accountId <= 0) {
@@ -18,6 +19,15 @@ public class TicketServiceImpl implements TicketService {
             throw new InvalidPurchaseException("No ticket requests provided");
         }
 
+    Map<TicketTypeRequest.Type, Integer> ticketCounts = 
+            aggregateTickets(ticketTypeRequests);
+    
+    
+
+    validateBusinessRules(ticketCounts);
+    }
+    
+    
     private Map<TicketTypeRequest.Type, Integer> aggregateTickets(TicketTypeRequest... requests) {
         Map<TicketTypeRequest.Type, Integer> counts = 
                 new EnumMap<>(TicketTypeRequest.Type.class);
@@ -39,9 +49,6 @@ public class TicketServiceImpl implements TicketService {
         return counts;
     }
 
-    Map<TicketTypeRequest.Type, Integer> ticketCounts = 
-            aggregateTickets(ticketTypeRequests);
-    
     private void validateBusinessRules(Map<TicketTypeRequest.Type, Integer> counts) {
         int adults = counts.get(TicketTypeRequest.Type.ADULT);
         int children = counts.get(TicketTypeRequest.Type.CHILD);
@@ -62,7 +69,11 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
-    validateBusinessRules(ticketCounts);
+    private int calculateAmount(Map<TicketTypeRequest.Type, Integer> counts) {
+        int adults = counts.get(TicketTypeRequest.Type.ADULT);
+        int children = counts.get(TicketTypeRequest.Type.CHILD);
+
+        return (adults * 25) + (children * 15);
     }
-    
 }
+    
